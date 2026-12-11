@@ -77,6 +77,7 @@ measured with our scorer; the others are listed for orientation, not ranked.
 |---|---|---|---|---|
 | **Ullim TTS 100M** | 109.5M | Korean, English | yes, locally, from 5 to 30 s | CC BY 4.0 |
 | [seastar105/pocket-tts-korean-300m](https://huggingface.co/seastar105/pocket-tts-korean-300m) | 336.1M | Korean | yes | CC BY 4.0 |
+| [OpenMOSS-Team/MOSS-TTS-Nano-100M](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M) | 0.1B, plus a 20M audio tokenizer | 20, including Korean | yes | Apache-2.0 |
 | [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) | about 99M | 31, including Korean | preset voice styles in the open weights | OpenRAIL-M |
 | [KittenML/kitten-tts-2-mini](https://huggingface.co/KittenML/kitten-tts-2-mini) | 82M | 16, including Korean | not mentioned; 118 preset voices | Apache-2.0 |
 | [gradium/phonon-40m-ko](https://huggingface.co/gradium/phonon-40m-ko) | 40M | Korean | through the Gradium studio | CC BY-NC 4.0 |
