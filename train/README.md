@@ -36,7 +36,7 @@ modal run --detach train/ullim_train.py::prep      # unpack, joint manifests, sh
 ## 4. Train
 
 ```sh
-# Teacher: 316M, 24 layers, from Kyutai's English weights, 250,000 steps on one H100
+# Teacher: 336M (316M language model + 20M codec), 24 layers, from Kyutai's English weights, 250,000 steps on one H100
 modal run --detach train/ullim_train.py::train_teacher --name t1
 # Student: 6 layers, about 100M, guidance distilled into the weights, 200,000 steps on one H100
 modal run --detach train/ullim_train.py::train_student --name d1 --teacher t1/checkpoint_00250000.pt
@@ -44,7 +44,7 @@ modal run --detach train/ullim_train.py::train_student --name d1 --teacher t1/ch
 
 Both resume from the newest checkpoint in `/runs/<name>` if a job stops.
 
-Cost of the published model: data preparation and the 316M teacher came to USD 139 of Modal
+Cost of the published model: data preparation and the 336M teacher came to USD 139 of Modal
 compute; the student took about 10 more H100-hours. A training hour costs about USD 6 to 7
 including CPU and memory.
 

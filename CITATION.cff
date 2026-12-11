@@ -14,7 +14,7 @@ abstract: >-
   Ullim TTS is an open 109.5M-parameter text-to-speech model for Korean and English with
   zero-shot voice cloning from a 5 to 30 second recording. It runs in real time on a laptop CPU
   and reaches a 4.91% character error rate on the CV3-Eval Korean zero-shot test. It is a
-  6-layer student distilled from a 316M Korean and English teacher trained from Kyutai Pocket TTS.
+  6-layer student distilled from a 336M Korean and English teacher trained from Kyutai Pocket TTS.
 keywords:
   - text-to-speech
   - voice cloning

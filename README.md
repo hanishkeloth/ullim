@@ -60,12 +60,28 @@ Same scorer, same Korean items:
 |---|---|---|
 | Real recordings (the scorer's own floor) | | 0.79% |
 | **Ullim TTS 100M (this model)** | 109.5M | **4.91%** |
-| Ullim teacher (not released) | 316M | 4.88% |
-| `seastar105/pocket-tts-korean-300m`, published weights | 316M | 5.73% |
+| Ullim teacher (not released) | 336.1M | 4.88% |
+| `seastar105/pocket-tts-korean-300m`, published weights | 336.1M | 5.73% |
 
 Similarity, UTMOS and pitch range are level between these systems; only the error rate differs by
-more than run-to-run noise. Every per-sentence result is in [`eval/results/`](eval/results), so
+more than run-to-run noise. Sizes count the whole checkpoint, audio codec included (Ullim TTS 100M:
+89.5M language model + 20.0M codec), as Hugging Face shows them. Every per-sentence result is in [`eval/results/`](eval/results), so
 anyone can check the numbers.
+
+## Other small open models with Korean
+
+As their own model cards describe them, read on 12 December 2026. Only the first two rows were
+measured with our scorer; the others are listed for orientation, not ranked.
+
+| Model | Size | Languages | Voice cloning | Licence |
+|---|---|---|---|---|
+| **Ullim TTS 100M** | 109.5M | Korean, English | yes, locally, from 5 to 30 s | CC BY 4.0 |
+| [seastar105/pocket-tts-korean-300m](https://huggingface.co/seastar105/pocket-tts-korean-300m) | 336.1M | Korean | yes | CC BY 4.0 |
+| [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) | about 99M | 31, including Korean | preset voice styles in the open weights | OpenRAIL-M |
+| [KittenML/kitten-tts-2-mini](https://huggingface.co/KittenML/kitten-tts-2-mini) | 82M | 16, including Korean | not mentioned; 118 preset voices | Apache-2.0 |
+| [gradium/phonon-40m-ko](https://huggingface.co/gradium/phonon-40m-ko) | 40M | Korean | through the Gradium studio | CC BY-NC 4.0 |
+| [hectorandac/laura-tts-small](https://huggingface.co/hectorandac/laura-tts-small) | 15.65M | Korean, English | no (one voice) | Apache-2.0 |
+| [Zyphra/ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini) | 800M total, about 100M active | 43, including Korean | yes | Apache-2.0 |
 
 ## Limits
 
@@ -101,7 +117,7 @@ and measured response times: [`realtime/API.md`](realtime/API.md).
 
 ## Train it yourself
 
-The full pipeline (data, shared tokenizer, 316M teacher, 100M student, scoring) runs on
+The full pipeline (data, shared tokenizer, 336M teacher, 100M student, scoring) runs on
 [Modal](https://modal.com): see [`train/README.md`](train/README.md). Training data is open:
 2,277 hours of Korean speech (Emilia-YODAS Korean, CC BY 4.0 source) and about 1,000 hours of
 English (HiFiTTS-2, CC BY 4.0). No output of any commercial voice service was used for training.
