@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ullim realtime API test</title>
+<style>
+  :root { --bg:#f5f4ef; --card:#ffffff; --ink:#191a1c; --muted:#5f6268; --line:#dad8d0; --accent:#0f5f52; --accent-ink:#ffffff; --warn:#9a3412; --you:#ecebe4; --code:#f0efe9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111214; --card:#1a1c1f; --ink:#ededea; --muted:#a3a6ac; --line:#2e3138; --accent:#5fc6b1; --accent-ink:#06221d; --warn:#f0a27c; --you:#24272c; --code:#15171a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Apple SD Gothic Neo", "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 2px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  code { font: 13px ui-monospace, Menlo, monospace; background:var(--code); padding:1px 5px; border-radius:4px; }
+  .grid { display:grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap:16px; align-items:start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; background:var(--card); padding:16px; }
+  .card h2 { font-size:14px; margin:0 0 10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:9px 16px; min-height:44px; cursor:pointer; }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+  label { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); min-height:36px; }
+  select, input[type=text], textarea { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  input[type=text] { flex:1; min-height:44px; min-width: 0; }
+  textarea { width:100%; min-height:64px; resize:vertical; font-size:14px; }
+  #state { font-size:18px; font-weight:600; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--line); flex:none; }
+  .dot[data-s="listening"] { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .dot[data-s="hearing"], .dot[data-s="speaking"] { background: var(--accent); }
+  .dot[data-s="thinking"] { background: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+  .meter { flex:1; min-width:120px; height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .meter > div { height:100%; width:0; background:var(--accent); }
+  .stats { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .stat b { display:block; font-size:22px; font-variant-numeric: tabular-nums; }
+  .stat span { color:var(--muted); font-size:12px; }
+  #chat { display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:46vh; overflow:auto; }
+  .msg { padding:9px 13px; border-radius:14px; max-width:88%; overflow-wrap:anywhere; }
+  .msg.you { align-self:flex-end; background:var(--you); }
+  .msg.ullim { align-self:flex-start; border:1px solid var(--line); }
+  .msg small { display:block; color:var(--muted); font-size:12px; }
+  #log { font: 12px/1.5 ui-monospace, Menlo, monospace; max-height:62vh; overflow:auto; background:var(--code); border-radius:10px; padding:10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #log .t { color:var(--muted); } #log .in { color:var(--accent); } #log .err { color:var(--warn); }
+  #error { color:var(--warn); min-height:22px; margin-top:8px; }
+  .empty { color:var(--muted); }
+  details summary { cursor:pointer; color:var(--muted); font-size:14px; min-height:32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ullim realtime API test</h1>
+  <p class="lead">This page talks to <code id="addr"></code> with the same events an app written for OpenAI's Realtime API sends. Speak, or type. Start talking while it answers to cut in. Headphones avoid it hearing itself.</p>
+
+  <div class="grid">
+    <div>
+      <section class="card" aria-label="Session">
+        <h2>Session</h2>
+        <div class="row">
+          <span class="dot" id="dot" data-s="off" aria-hidden="true"></span>
+          <span id="state" role="status" aria-live="polite">Not connected</span>
+          <div class="meter" aria-hidden="true"><div id="level"></div></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="connect">Connect and start microphone</button>
+          <button id="mute" disabled>Mute microphone</button>
+          <label>Voice
+            <select id="voice"><option value="ko" selected>Your voice (voices/ folder)</option></select>
+          </label>
+        </div>
+        <details style="margin-top:8px">
+          <summary>Instructions for the assistant (sent with session.update)</summary>
+          <textarea id="instructions" aria-label="Instructions">Answer in one or two short sentences.</textarea>
+          <div class="row" style="margin-top:6px"><button id="apply" disabled>Apply to session</button>
+            <label><input type="checkbox" id="vad" checked> Server detects end of speech</label></div>
+        </details>
+        <div id="error" role="alert"></div>
+        <div class="stats">
+          <div class="stat"><b id="s-last">–</b><span>last answer: seconds after your last sound</span></div>
+          <div class="stat"><b id="s-med">–</b><span>median over this session</span></div>
+          <div class="stat"><b id="s-turns">0</b><span>answers, <span id="s-cut">0</span> cut in</span></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:16px" aria-label="Conversation">
+        <h2>Conversation</h2>
+        <form id="typed" class="row">
+          <input id="text" type="text" autocomplete="off" aria-label="Type a message" placeholder="안녕하세요, 오늘 기분 어때요?">
+          <button type="submit" id="send">Send text</button>
+        </form>
+        <div id="chat"><p class="empty" id="empty">Nothing said yet.</p></div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Events">
+      <h2>Events <span style="text-transform:none;letter-spacing:0">(→ sent, ← received; audio pieces are counted, not listed)</span></h2>
+      <div class="row" style="margin-bottom:8px"><button id="clear">Clear</button></div>
+      <div id="log" aria-live="off"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const RATE = 24000, FRAME = 960;                         // 40 ms of 24 kHz audio per piece
+const $ = id => document.getElementById(id);
+// "localhost" carries every cookie other local apps set, which can break the handshake; 127.0.0.1 has none.
+const HOST = (location.hostname === "localhost" ? "127.0.0.1" : location.hostname) + (location.port ? ":" + location.port : "");
+const URL_WS = (location.protocol === "https:" ? "wss://" : "ws://") + HOST + "/v1/realtime?model=ullim-100m";
+$("addr").textContent = URL_WS;
+
+let ws = null, mic = null, out = null, stream = null, muted = false, connected = false;
+let nextTime = 0, sources = new Set();
+let lastLoud = 0, noise = 0.004, waitingFirst = false, audioIn = 0, audioOut = 0;
+let times = [], turns = 0, cuts = 0, t0 = performance.now();
+const bubbles = new Map();
+
+function setState(s, label) { $("dot").dataset.s = s; $("state").textContent = label; }
+function fail(t) { $("error").textContent = t; }
+function logLine(dir, type, extra, cls) {
+  const el = $("log"), line = document.createElement("div");
+  const t = document.createElement("span"); t.className = "t"; t.textContent = ((performance.now() - t0) / 1000).toFixed(2).padStart(7) + " ";
+  const b = document.createElement("span"); b.className = cls || (dir === "→" ? "" : "in"); b.textContent = dir + " " + type + (extra ? "  " + extra : "");
+  line.append(t, b); el.append(line);
+  while (el.childElementCount > 400) el.firstChild.remove();
+  el.scrollTop = el.scrollHeight;
+}
+function bubble(kind, text, key, replace) {
+  $("empty")?.remove();
+  let el = key ? bubbles.get(key) : null;
+  if (!el) {
+    el = document.createElement("div"); el.className = "msg " + kind;
+    const who = document.createElement("small"); who.textContent = kind === "you" ? "You" : "Ullim";
+    el.append(who, document.createElement("span")); $("chat").append(el);
+    if (key) bubbles.set(key, el);
+  }
+  const body = el.querySelector("span");
+  body.textContent = replace ? text : body.textContent + text;
+  $("chat").scrollTop = $("chat").scrollHeight;
+  return el;
+}
+function send(obj, quiet) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); if (!quiet) logLine("→", obj.type); } }
+
+function stopPlayback() { for (const s of sources) { try { s.onended = null; s.stop(); } catch (e) {} } sources.clear(); nextTime = 0; }
+function play(b64) {
+  const bin = atob(b64), n = bin.length >> 1, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
+  const buf = out.createBuffer(1, n, RATE); buf.copyToChannel(f, 0);
+  const src = out.createBufferSource(); src.buffer = buf; src.connect(out.destination);
+  const t = Math.max(out.currentTime + 0.03, nextTime); src.start(t); nextTime = t + buf.duration; sources.add(src);
+  src.onended = () => { sources.delete(src); if (!sources.size && connected) setState("listening", "Listening"); };
+}
+function median(a) { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; }
+
+function onEvent(ev) {
+  const e = JSON.parse(ev.data), t = e.type;
+  if (t === "response.output_audio.delta" || t === "response.audio.delta") {
+    audioOut++;
+    if (waitingFirst) {
+      waitingFirst = false;
+      const s = (performance.now() - lastLoud) / 1000;
+      if (lastLoud && s < 20) { times.push(s); $("s-last").textContent = s.toFixed(2); $("s-med").textContent = median(times).toFixed(2); }
+      logLine("←", t, "first audio of this answer", "in");
+    }
+    setState("speaking", "Speaking"); play(e.delta); return;
+  }
+  if (t === "response.output_audio_transcript.delta" || t === "response.audio_transcript.delta" || t === "response.output_text.delta" || t === "response.text.delta") {
+    bubble("ullim", e.delta, e.item_id); return;
+  }
+  let extra = "";
+  if (t === "session.created" || t === "session.updated") extra = "voice " + e.session.audio.output.voice;
+  else if (t === "input_audio_buffer.speech_started") { extra = "at " + e.audio_start_ms + " ms"; if (sources.size) { stopPlayback(); extra += " (playback stopped)"; } setState("hearing", "Hearing you"); bubble("you", "…", e.item_id, true); }
+  else if (t === "input_audio_buffer.speech_stopped") { extra = "at " + e.audio_end_ms + " ms"; setState("thinking", "Thinking"); }
+  else if (t === "conversation.item.input_audio_transcription.completed") { extra = JSON.stringify(e.transcript); bubble("you", e.transcript || "(nothing recognised)", e.item_id, true); }
+  else if (t === "response.created") { waitingFirst = true; if (!sources.size) setState("thinking", "Thinking"); }
+  else if (t === "response.done") {
+    extra = e.response.status + ", audio pieces " + audioOut; audioOut = 0; waitingFirst = false;
+    if (e.response.status === "cancelled") { cuts++; const it = e.response.output && e.response.output[0]; const b = it && bubbles.get(it.id); if (b && !b.dataset.cut) { b.dataset.cut = "1"; const s = document.createElement("small"); s.textContent = "cut off"; b.append(s); } }
+    else if (e.response.status === "completed") turns++;
+    $("s-turns").textContent = turns; $("s-cut").textContent = cuts;
+    if (!sources.size) setState("listening", "Listening");
+  }
+  else if (t === "error") { extra = e.error.message; fail(e.error.message); logLine("←", t, extra, "err"); return; }
+  logLine("←", t, extra);
+}
+
+const WORKLET = `
+class Frames extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Float32Array(${FRAME}); this.n = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) { this.buf[this.n++] = ch[i]; if (this.n === ${FRAME}) { this.port.postMessage(this.buf.slice(0)); this.n = 0; } }
+    return true;
+  }
+}
+registerProcessor("frames", Frames);`;
+
+function onFrame(f) {
+  let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i] * f[i];
+  const rms = Math.sqrt(sum / f.length);
+  $("level").style.width = Math.min(100, rms * 900) + "%";
+  if (muted || !ws || ws.readyState !== 1) return;
+  const thr = Math.max(0.006, noise * 3);
+  if (rms > thr) lastLoud = performance.now(); else noise = 0.95 * noise + 0.05 * rms;      // for the response-time figure only
+  const pcm = new Uint8Array(f.length * 2);
+  for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); const s = v < 0 ? v * 32768 : v * 32767; pcm[2 * i] = s & 255; pcm[2 * i + 1] = (s >> 8) & 255; }
+  let bin = ""; for (let i = 0; i < pcm.length; i++) bin += String.fromCharCode(pcm[i]);
+  send({ type: "input_audio_buffer.append", audio: btoa(bin) }, true);
+  if (++audioIn % 125 === 0) logLine("→", "input_audio_buffer.append", "x" + audioIn + " so far (40 ms each)");
+}
+
+function sessionUpdate() {
+  send({ type: "session.update", session: { type: "realtime", output_modalities: ["audio"], instructions: $("instructions").value,
+    audio: { input: { format: { type: "audio/pcm", rate: RATE }, turn_detection: $("vad").checked ? { type: "server_vad" } : null },
+             output: { format: { type: "audio/pcm", rate: RATE }, voice: $("voice").value } } } });
+}
+
+async function connect(withMic) {
+  fail("");
+  try {
+    if (!out) out = new AudioContext({ sampleRate: RATE });
+    if (out.state !== "running") await out.resume();
+    if (withMic && !stream) {
+      mic = new AudioContext({ sampleRate: RATE });
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+      catch (e) { fail("Microphone is blocked (" + e.name + "). You can still type. Allow it in the address bar to speak."); mic.close(); mic = null; }
+      if (stream) {
+        await mic.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+        const node = new AudioWorkletNode(mic, "frames"); node.port.onmessage = e => onFrame(e.data);
+        mic.createMediaStreamSource(stream).connect(node);
+        const mute = mic.createGain(); mute.gain.value = 0; node.connect(mute).connect(mic.destination);
+        if (mic.state !== "running") await mic.resume();
+      }
+    }
+    if (ws && ws.readyState <= 1) return;
+    await new Promise((res, rej) => {
+      ws = new WebSocket(URL_WS);
+      ws.onopen = () => { connected = true; logLine("→", "(connected)", URL_WS); res(); };
+      ws.onerror = () => rej(new Error("cannot reach " + URL_WS + ". Is the talk server running?"));
+      ws.onmessage = onEvent;
+      ws.onclose = () => { if (connected) { connected = false; logLine("←", "(closed)", "", "err"); disconnect(true); } };
+    });
+    sessionUpdate();
+    $("connect").textContent = "Disconnect"; $("mute").disabled = !stream; $("apply").disabled = false;
+    setState("listening", stream ? "Listening" : "Connected (typing only)");
+  } catch (e) { fail("Could not start: " + e.message); }
+}
+function disconnect(fromClose) {
+  connected = false; stopPlayback();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (mic) mic.close();
+  if (!fromClose && ws && ws.readyState <= 1) ws.close();
+  ws = mic = stream = null; muted = false;
+  $("connect").textContent = "Connect and start microphone"; $("mute").disabled = true; $("mute").textContent = "Mute microphone";
+  $("apply").disabled = true; $("level").style.width = "0"; setState("off", "Not connected");
+}
+$("connect").addEventListener("click", () => connected ? disconnect() : connect(true));
+$("mute").addEventListener("click", () => { muted = !muted; $("mute").textContent = muted ? "Unmute microphone" : "Mute microphone"; $("level").style.width = "0"; });
+$("apply").addEventListener("click", sessionUpdate);
+$("voice").addEventListener("change", () => { if (connected) sessionUpdate(); });
+$("vad").addEventListener("change", () => { if (connected) sessionUpdate(); });
+$("clear").addEventListener("click", () => $("log").replaceChildren());
+$("typed").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("text").value.trim(); if (!text) return;
+  if (!connected) await connect(false);
+  if (!connected) return;
+  stopPlayback(); bubble("you", text); $("text").value = "";
+  lastLoud = performance.now();
+  send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
+  send({ type: "response.create" });
+});
+window.addEventListener("error", e => fail("Page error: " + e.message));
+window.addEventListener("unhandledrejection", e => fail("Page error: " + (e.reason && e.reason.message || e.reason)));
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use Ullim TTS, please cite it as below."
+title: "Ullim TTS: small Korean and English text-to-speech with voice cloning"
+type: software
+authors:
+  - family-names: Keloth
+    given-names: Hanish
+license: MIT
+repository-code: "https://github.com/hanishkeloth/ullim"
+url: "https://huggingface.co/Hanish/ullim"
+version: "0.1.0"
+date-released: "2026-12-12"
+abstract: >-
+  Ullim TTS is an open 109.5M-parameter text-to-speech model for Korean and English with
+  zero-shot voice cloning from a 5 to 30 second recording. It runs in real time on a laptop CPU
+  and reaches a 4.91% character error rate on the CV3-Eval Korean zero-shot test. It is a
+  6-layer student distilled from a 316M Korean and English teacher trained from Kyutai Pocket TTS.
+keywords:
+  - text-to-speech
+  - voice cloning
+  - Korean
+  - English
+  - on-device
+  - streaming
+references:
+  - type: software
+    title: "Pocket TTS"
+    authors:
+      - name: Kyutai
+    url: "https://github.com/kyutai-labs/pocket-tts"

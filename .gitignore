@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Kyutai's base code is cloned here, not committed (see README.md)
+vendor/
+
+# Voice recordings stay on your machine
+voices/*
+!voices/README.md
+*.wav
+*.flac
+*.mp3
