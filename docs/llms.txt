@@ -1,0 +1,19 @@
+# Ullim TTS (울림)
+
+> Ullim TTS is an open text-to-speech model for Korean and English with zero-shot voice cloning, by Hanish Keloth. It has 109.5 million parameters, speaks in a voice copied from a 5 to 30 second recording, and runs in real time on a laptop CPU (first audio in 33 to 74 ms, 4 to 11 times faster than real time on an Apple M5 Max, no GPU). On the CV3-Eval Korean zero-shot test it reaches a 4.91% character error rate, against 5.73% for the published community Korean Pocket TTS teacher, measured with the same scorer. Weights CC BY 4.0, code MIT. Built on Kyutai Pocket TTS.
+
+## Links
+
+- [Project page](https://hanishkeloth.github.io/ullim/): summary, results, quick start, limits, responsible use, citation
+- [Model weights on Hugging Face](https://huggingface.co/Hanish/ullim): model card, access terms for voice cloning
+- [Code on GitHub](https://github.com/hanishkeloth/ullim): example, text front end, training pipeline, scorer, per-sentence results, local servers
+- [Local servers and Realtime API](https://github.com/hanishkeloth/ullim/blob/main/realtime/API.md): OpenAI-style speech endpoint and OpenAI Realtime API compatible voice conversation
+- [Training](https://github.com/hanishkeloth/ullim/blob/main/train/README.md): reproduce the 316M teacher and the 100M student on cloud GPUs from open data
+
+## Key facts
+
+- Languages: Korean and English in one model; a Korean voice can read English.
+- Results (CV3-Eval, Whisper large-v3 scorer): Korean CER 4.91%, voice similarity 0.929, UTMOS 2.93; English WER 5.46% (3.83% with the text front end), similarity 0.824, UTMOS 3.78. Real recordings score 0.79% Korean CER on the same test.
+- Limits: mixed Korean-English sentences are the weakest case; names and rare words are the most common errors; phones not yet measured.
+- Training data: Emilia-YODAS Korean (2,277 hours) and HiFiTTS-2 English (about 1,000 hours); no commercial voice service output.
+- Responsible use: clone only your own voice or one whose owner consented; label AI-generated speech where the law asks for it.

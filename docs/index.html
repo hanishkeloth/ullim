@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ullim TTS (울림): small Korean and English text-to-speech with voice cloning</title>
+<meta name="description" content="Ullim TTS is an open 109.5M-parameter text-to-speech model for Korean and English with zero-shot voice cloning. It runs in real time on a laptop CPU and reaches a 4.91% character error rate on CV3-Eval Korean.">
+<meta name="author" content="Hanish Keloth">
+<link rel="canonical" href="https://hanishkeloth.github.io/ullim/">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ullim TTS">
+<meta property="og:title" content="Ullim TTS: small Korean and English text-to-speech with voice cloning">
+<meta property="og:description" content="Open 109.5M-parameter model. Clones a voice from 5 to 30 seconds of audio, runs in real time on a laptop CPU, 4.91% CER on CV3-Eval Korean.">
+<meta property="og:url" content="https://hanishkeloth.github.io/ullim/">
+<meta property="og:image" content="https://hanishkeloth.github.io/ullim/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ullim TTS, small Korean and English text-to-speech with voice cloning">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%230b6b70'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%230b6b70' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='16' cy='16' r='15' fill='none' stroke='%230b6b70' stroke-width='1.5' opacity='.3'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://hanishkeloth.github.io/ullim/#software",
+      "name": "Ullim TTS",
+      "alternateName": "울림",
+      "description": "Open 109.5M-parameter text-to-speech model for Korean and English with zero-shot voice cloning from a 5 to 30 second recording. Runs in real time on a laptop CPU; 4.91% character error rate on the CV3-Eval Korean zero-shot test.",
+      "url": "https://hanishkeloth.github.io/ullim/",
+      "codeRepository": "https://github.com/hanishkeloth/ullim",
+      "sameAs": ["https://huggingface.co/Hanish/ullim"],
+      "programmingLanguage": "Python",
+      "license": "https://opensource.org/licenses/MIT",
+      "keywords": ["text-to-speech", "voice cloning", "Korean", "English", "on-device", "streaming"],
+      "author": {"@id": "https://hanishkeloth.github.io/ullim/#author"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://hanishkeloth.github.io/ullim/#author",
+      "name": "Hanish Keloth",
+      "url": "https://github.com/hanishkeloth",
+      "sameAs": ["https://github.com/hanishkeloth", "https://huggingface.co/Hanish"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Does Ullim TTS need a GPU?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. It runs in real time on a laptop CPU: first audio in 33 to 74 ms and 4 to 11 times faster than real time on an Apple M5 Max."}},
+        {"@type": "Question", "name": "Which languages does Ullim TTS speak?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Korean and English, in one model. A Korean voice can read English and the other way round."}},
+        {"@type": "Question", "name": "How much audio does voice cloning need?",
+         "acceptedAnswer": {"@type": "Answer", "text": "One clean recording of 5 to 30 seconds of one speaker."}},
+        {"@type": "Question", "name": "How does Ullim TTS compare with other open Korean text-to-speech models?",
+         "acceptedAnswer": {"@type": "Answer", "text": "On CV3-Eval Korean, measured with the same scorer, it makes fewer errors (4.91% CER) than the published community Korean Pocket TTS teacher (5.73%) at about one third of its size."}},
+        {"@type": "Question", "name": "Can Ullim TTS be used in a commercial product?",
+         "acceptedAnswer": {"@type": "Answer", "text": "The weights are CC BY 4.0 with credit to Ullim TTS by Hanish Keloth, built on Kyutai Pocket TTS, and the code is MIT. The access terms on the model page apply to voice cloning."}}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root {
+  /* type */
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --t-sm: 0.875rem; --t-base: 1rem; --t-md: 1.25rem; --t-lg: 1.5625rem; --t-xl: 2.4rem;
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  /* shape */
+  --radius: 10px; --radius-sm: 6px;
+  --measure: 70ch; --page: 960px;
+  /* colour, light */
+  --bg: #ffffff; --surface: #f3f7f8; --ink: #10202a; --muted: #4a5a63; --border: #d5dfe2;
+  --accent: #0b6b70; --accent-ink: #ffffff; --accent-soft: #e3f1f2; --code-bg: #f3f7f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1317; --surface: #131d22; --ink: #e7eef0; --muted: #a9b8be; --border: #28363c;
+    --accent: #62c9cf; --accent-ink: #062226; --accent-soft: #12292d; --code-bg: #131d22;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: var(--t-base)/1.6 var(--font); text-rendering: optimizeLegibility;
+}
+:lang(ko) { word-break: keep-all; line-break: strict; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: var(--s4); top: -100px; background: var(--accent); color: var(--accent-ink);
+  padding: var(--s2) var(--s4); border-radius: var(--radius-sm); z-index: 10; }
+.skip:focus { top: var(--s4); }
+.wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--s5); }
+header.hero { padding: var(--s8) 0 var(--s7); border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+.hero .rings { position: absolute; right: -120px; top: -60px; width: 460px; height: 460px; color: var(--accent);
+  opacity: 0.16; pointer-events: none; }
+.kicker { font-size: var(--t-sm); color: var(--muted); letter-spacing: 0.04em; margin: 0 0 var(--s3); }
+h1 { font-size: var(--t-xl); line-height: 1.15; margin: 0 0 var(--s4); letter-spacing: -0.01em; max-width: 22ch; }
+h1 .ko { color: var(--accent); font-weight: 700; }
+.lead { font-size: var(--t-md); max-width: var(--measure); margin: 0 0 var(--s5); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); padding: 0; margin: 0 0 var(--s6); list-style: none; }
+.facts li { background: var(--accent-soft); border-radius: 999px; padding: var(--s1) var(--s3); font-size: var(--t-sm); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s5); border-radius: var(--radius);
+  font-weight: 600; text-decoration: none; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.secondary { color: var(--accent); background: transparent; }
+.btn[aria-disabled="true"] { border-color: var(--border); color: var(--muted); cursor: default; }
+main section { padding: var(--s7) 0; border-bottom: 1px solid var(--border); }
+main section:last-of-type { border-bottom: 0; }
+h2 { font-size: var(--t-lg); line-height: 1.25; margin: 0 0 var(--s4); }
+h3 { font-size: var(--t-md); margin: var(--s5) 0 var(--s2); }
+p, ul, ol { max-width: var(--measure); }
+.note { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4) var(--s5); }
+.note p { margin: 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin: var(--s4) 0; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: var(--s3) var(--s4); font-weight: 600; }
+th, td { text-align: left; padding: var(--s3) var(--s4); border-top: 1px solid var(--border); vertical-align: top; }
+thead th { background: var(--surface); font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.ours td, tr.ours th { background: var(--accent-soft); font-weight: 600; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4);
+  overflow-x: auto; font: var(--t-sm)/1.55 var(--mono); }
+code { font-family: var(--mono); font-size: 0.92em; }
+details { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3) var(--s4); margin: var(--s3) 0; max-width: var(--measure); }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+details p { margin: var(--s3) 0 var(--s1); }
+footer { padding: var(--s6) 0 var(--s7); color: var(--muted); font-size: var(--t-sm); border-top: 1px solid var(--border); }
+footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+@media (max-width: 640px) {
+  .wrap { padding: 0 var(--s4); }
+  header.hero { padding: var(--s7) 0 var(--s6); }
+  :root { --t-xl: 1.9rem; --t-md: 1.125rem; }
+  .hero .rings { width: 300px; height: 300px; right: -140px; top: -90px; }
+  /* the numbers are the point of these tables: keep every column on screen */
+  table { min-width: 0; }
+  th, td { padding: var(--s2) var(--s3); }
+  td.num, th.num { white-space: normal; }
+}
+@media print { .hero .rings, .actions, .skip { display: none; } a { color: inherit; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <svg class="rings" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <circle cx="100" cy="100" r="18" fill="currentColor"/>
+    <circle cx="100" cy="100" r="42" fill="none" stroke="currentColor" stroke-width="5"/>
+    <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" stroke-width="3.5"/>
+    <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="2"/>
+  </svg>
+  <div class="wrap">
+    <p class="kicker">Open model · Korean and English · text-to-speech</p>
+    <h1>Ullim TTS <span class="ko" lang="ko">울림</span>: small text-to-speech with voice cloning</h1>
+    <p class="lead"><strong>Ullim TTS</strong> is an open text-to-speech model for <strong>Korean and English</strong> that speaks in a voice copied from a 5 to 30 second recording. It has 109.5 million parameters and runs in real time on a laptop CPU. On the CV3-Eval Korean zero-shot test it reaches a <strong>4.91% character error rate</strong>, fewer errors than the published community Korean Pocket TTS teacher (5.73%) at about one third of its size.</p>
+    <ul class="facts" aria-label="Key facts">
+      <li>109.5M parameters</li>
+      <li>Voice cloning from 5 to 30 s</li>
+      <li>First audio in 33 to 74 ms on a laptop CPU</li>
+      <li>Weights CC BY 4.0 · code MIT</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="https://huggingface.co/Hanish/ullim">Get the model</a>
+      <a class="btn secondary" href="https://github.com/hanishkeloth/ullim">Code on GitHub</a>
+      <a class="btn secondary" href="#samples">Listen</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="samples" aria-labelledby="samples-h">
+    <div class="wrap">
+      <h2 id="samples-h">Listen</h2>
+      <div class="note" role="note">
+        <p>Samples in the author's own voice are being recorded and will appear here. Ullim TTS copies whatever voice it is given, so the samples use only the author's voice and designed voices, never other people's recordings. Until then, try it with your own voice: see <a href="#start">Quick start</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-h">
+    <div class="wrap">
+      <h2 id="results-h">Results</h2>
+      <p>Measured with one scorer on the CV3-Eval zero-shot sets, 500 Korean and 500 English items: Whisper large-v3 with the language fixed for the words, WavLM speaker similarity to the voice sample, UTMOS for quality. Temperature 0.3, one run each. Two runs of the same model differ by about 0.1 point in Korean and 0.2 to 0.35 point in English.</p>
+      <div class="table-wrap" role="region" aria-labelledby="t1-cap" tabindex="0">
+        <table>
+          <caption id="t1-cap">Ullim TTS 100M on CV3-Eval</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col" class="num">Korean</th><th scope="col" class="num">English</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Error rate</th><td class="num">CER 4.91%</td><td class="num">WER 5.46% (3.83% with the text front end)</td></tr>
+            <tr><th scope="row">Voice similarity</th><td class="num">0.929</td><td class="num">0.824</td></tr>
+            <tr><th scope="row">UTMOS</th><td class="num">2.93</td><td class="num">3.78</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" role="region" aria-labelledby="t2-cap" tabindex="0">
+        <table>
+          <caption id="t2-cap">Same scorer, same Korean items</caption>
+          <thead><tr><th scope="col">System</th><th scope="col" class="num">Size</th><th scope="col" class="num">Korean CER</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Real recordings (the scorer's own floor)</th><td class="num">–</td><td class="num">0.79%</td></tr>
+            <tr class="ours"><th scope="row">Ullim TTS 100M</th><td class="num">109.5M</td><td class="num">4.91%</td></tr>
+            <tr><th scope="row">Ullim teacher (not released)</th><td class="num">316M</td><td class="num">4.88%</td></tr>
+            <tr><th scope="row">seastar105/pocket-tts-korean-300m, published weights</th><td class="num">316M</td><td class="num">5.73%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Voice similarity, UTMOS and pitch range are level between these systems; only the error rate differs by more than run-to-run noise. Every per-sentence result is <a href="https://github.com/hanishkeloth/ullim/tree/main/eval/results">published with the code</a>.</p>
+    </div>
+  </section>
+
+  <section id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <h2 id="start-h">Quick start</h2>
+      <p>The model has access terms because it can copy voices. Accept them once on the <a href="https://huggingface.co/Hanish/ullim">model page</a>, sign in with <code>hf auth login</code>, then:</p>
+<pre><code>pip install pocket-tts scipy
+python example.py --voice my_voice.wav --text "안녕하세요. 저는 울림입니다." --out hello.wav</code></pre>
+<pre><code>import scipy.io.wavfile
+from pocket_tts import TTSModel
+from ullim_frontend import normalise
+
+model = TTSModel.load_model(config="hf://Hanish/ullim/ullim.yaml")
+voice = model.get_state_for_audio_prompt("my_voice.wav")   # 5 to 30 s, one speaker, clean
+audio = model.generate_audio(voice, normalise("안녕하세요. 저는 울림입니다."))
+scipy.io.wavfile.write("out.wav", model.sample_rate, audio.numpy())</code></pre>
+      <p>A local speech server with an OpenAI-style <code>/v1/audio/speech</code> endpoint, and a live voice conversation app that speaks OpenAI's Realtime API protocol, are in <a href="https://github.com/hanishkeloth/ullim/blob/main/realtime/API.md">the repository</a>. The full training pipeline runs on cloud GPUs from open data: see <a href="https://github.com/hanishkeloth/ullim/blob/main/train/README.md">training</a>.</p>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-h">
+    <div class="wrap">
+      <h2 id="limits-h">Limits</h2>
+      <ul>
+        <li>Not yet at human accuracy: real recordings score 0.79% on the same test.</li>
+        <li>Mixed Korean-English sentences are the weakest case; English words inside Korean are sometimes mispronounced.</li>
+        <li>Names and rare words are the most common errors in both languages.</li>
+        <li>Speech tends to be faster than the speaker in the sample, and pitch movement is slightly narrower than in real speech.</li>
+        <li>The listening check so far is informal. Speed was measured on one machine; phones have not been measured yet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="responsible" aria-labelledby="responsible-h">
+    <div class="wrap">
+      <h2 id="responsible-h">Responsible use</h2>
+      <ul>
+        <li>Clone only your own voice, or a voice whose owner gave explicit consent.</li>
+        <li>Do not use Ullim TTS to impersonate anyone, to deceive, or to present generated speech as a real recording.</li>
+        <li>Label generated speech as AI-generated where the law asks for it.</li>
+        <li>The model has no built-in watermark. Consent and labelling are the user's responsibility.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 id="faq-h">Questions</h2>
+      <details><summary>Does Ullim TTS need a GPU?</summary><p>No. It runs in real time on a laptop CPU: first audio in 33 to 74 ms and 4 to 11 times faster than real time on an Apple M5 Max.</p></details>
+      <details><summary>Which languages does it speak?</summary><p>Korean and English, in one model. A Korean voice can read English and the other way round.</p></details>
+      <details><summary>How much audio does voice cloning need?</summary><p>One clean recording of 5 to 30 seconds of one speaker. The model copies the recording's quality, so a clean, close recording gives clean speech.</p></details>
+      <details><summary>How does it compare with other open Korean models?</summary><p>On CV3-Eval Korean, measured with the same scorer, it makes fewer errors (4.91% CER) than the published community Korean Pocket TTS teacher (5.73%) at about one third of its size.</p></details>
+      <details><summary>Can I use it in a commercial product?</summary><p>The weights are CC BY 4.0 (credit "Ullim TTS by Hanish Keloth, built on Kyutai Pocket TTS") and the code is MIT. The access terms on the model page apply to voice cloning.</p></details>
+    </div>
+  </section>
+
+  <section id="cite" aria-labelledby="cite-h">
+    <div class="wrap">
+      <h2 id="cite-h">Cite</h2>
+<pre><code>@software{keloth2026ullim,
+  author = {Keloth, Hanish},
+  title  = {Ullim TTS: small Korean and English text-to-speech with voice cloning},
+  year   = {2026},
+  url    = {https://github.com/hanishkeloth/ullim}
+}</code></pre>
+      <p>Built on <a href="https://github.com/kyutai-labs/pocket-tts">Kyutai Pocket TTS</a> (<a href="https://arxiv.org/abs/2509.06926">arXiv:2509.06926</a>). Training data: Emilia-YODAS Korean and HiFiTTS-2; testing: CV3-Eval.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Ullim TTS by Hanish Keloth. Ullim (<span lang="ko">울림</span>) means "resonance" in Korean.</p>
+    <ul>
+      <li><a href="https://huggingface.co/Hanish/ullim">Model on Hugging Face</a></li>
+      <li><a href="https://github.com/hanishkeloth/ullim">Code on GitHub</a></li>
+      <li><a href="https://github.com/hanishkeloth">Hanish Keloth on GitHub</a></li>
+      <li><a href="https://huggingface.co/Hanish">Hanish on Hugging Face</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
