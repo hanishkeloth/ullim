@@ -8,6 +8,7 @@ reaches a **4.91% character error rate**, against 5.73% for the published commun
 Pocket TTS teacher, measured with the same scorer.
 
 - **Model weights:** [huggingface.co/Hanish/ullim](https://huggingface.co/Hanish/ullim) (CC BY 4.0, access terms for voice cloning)
+- **Try it in the browser:** [Ullim TTS demo](https://huggingface.co/spaces/Hanish/ullim-demo) (your own voice, free CPU)
 - **Code in this repository:** MIT
 - **Built on:** [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts)
 - **Author:** Hanish Keloth

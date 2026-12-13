@@ -6,6 +6,7 @@
 
 - [Project page](https://hanishkeloth.github.io/ullim/): summary, results, quick start, limits, responsible use, citation
 - [Model weights on Hugging Face](https://huggingface.co/Hanish/ullim): model card, access terms for voice cloning
+- [Demo on Hugging Face Spaces](https://huggingface.co/spaces/Hanish/ullim-demo): try it in the browser with your own voice (free CPU)
 - [Code on GitHub](https://github.com/hanishkeloth/ullim): example, text front end, training pipeline, scorer, per-sentence results, local servers
 - [Local servers and Realtime API](https://github.com/hanishkeloth/ullim/blob/main/realtime/API.md): OpenAI-style speech endpoint and OpenAI Realtime API compatible voice conversation
 - [Training](https://github.com/hanishkeloth/ullim/blob/main/train/README.md): reproduce the 336M teacher and the 100M student on cloud GPUs from open data
