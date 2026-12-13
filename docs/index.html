@@ -165,6 +165,7 @@ footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: v
       <li>Voice cloning from 5 to 30 s</li>
       <li>First audio in 33 to 74 ms on a laptop CPU</li>
       <li>Weights CC BY 4.0 · code MIT</li>
+      <li>Also in 50M and 23M sizes</li>
     </ul>
     <div class="actions">
       <a class="btn primary" href="https://huggingface.co/Hanish/ullim">Get the model</a>
@@ -213,6 +214,18 @@ footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: v
         </table>
       </div>
       <p>Voice similarity, UTMOS and pitch range are level between these systems; only the error rate differs by more than run-to-run noise. Sizes count the whole checkpoint, audio codec included. Every per-sentence result is <a href="https://github.com/hanishkeloth/ullim/tree/main/eval/results">published with the code</a>.</p>
+      <div class="table-wrap" role="region" aria-labelledby="t3-cap" tabindex="0">
+        <table>
+          <caption id="t3-cap">Three sizes: mean of three runs (100M English: one run); first audio on one CPU thread of an Apple M5 Max, same session</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col" class="num">Size</th><th scope="col" class="num">Korean CER</th><th scope="col" class="num">English WER</th><th scope="col" class="num">Voice similarity (Korean)</th><th scope="col" class="num">UTMOS (Korean)</th><th scope="col" class="num">First audio</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://huggingface.co/Hanish/ullim">Ullim TTS 100M</a></th><td class="num">109.5M</td><td class="num">4.98%</td><td class="num">5.46%</td><td class="num">0.928</td><td class="num">2.92</td><td class="num">66–102 ms</td></tr>
+            <tr class="ours"><th scope="row"><a href="https://huggingface.co/Hanish/ullim-50m">Ullim TTS 50M</a></th><td class="num">49.4M</td><td class="num">4.95%</td><td class="num">5.84%</td><td class="num">0.924</td><td class="num">3.08</td><td class="num">47–65 ms</td></tr>
+            <tr><th scope="row"><a href="https://huggingface.co/Hanish/ullim-23m">Ullim TTS 23M</a></th><td class="num">23.0M</td><td class="num">5.67%</td><td class="num">5.98%</td><td class="num">0.919</td><td class="num">2.59</td><td class="num">42–60 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The 50M model is as accurate in Korean as the 100M model at less than half its size. The 23M model speaks with 13.3M parameters; the other 9.8M are the voice encoder, which runs once per voice. Both are distilled from the same teacher and use Kyutai's 7M Pocket TTS audio codec, unchanged.</p>
     </div>
   </section>
 
@@ -289,6 +302,8 @@ scipy.io.wavfile.write("out.wav", model.sample_rate, audio.numpy())</code></pre>
     <p>Ullim TTS by Hanish Keloth. Ullim (<span lang="ko">울림</span>) means "resonance" in Korean.</p>
     <ul>
       <li><a href="https://huggingface.co/Hanish/ullim">Model on Hugging Face</a></li>
+      <li><a href="https://huggingface.co/Hanish/ullim-50m">Ullim TTS 50M</a></li>
+      <li><a href="https://huggingface.co/Hanish/ullim-23m">Ullim TTS 23M</a></li>
       <li><a href="https://huggingface.co/spaces/Hanish/ullim-demo">Demo on Hugging Face Spaces</a></li>
       <li><a href="https://github.com/hanishkeloth/ullim">Code on GitHub</a></li>
       <li><a href="https://github.com/hanishkeloth">Hanish Keloth on GitHub</a></li>

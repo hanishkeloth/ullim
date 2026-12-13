@@ -6,6 +6,8 @@
 
 - [Project page](https://hanishkeloth.github.io/ullim/): summary, results, quick start, limits, responsible use, citation
 - [Model weights on Hugging Face](https://huggingface.co/Hanish/ullim): model card, access terms for voice cloning
+- [Ullim TTS 50M](https://huggingface.co/Hanish/ullim-50m): 49.4M parameters, Korean CER 4.95% (mean of three runs), as accurate in Korean as the 100M model; first audio 47 to 65 ms on one CPU thread
+- [Ullim TTS 23M](https://huggingface.co/Hanish/ullim-23m): 23.0M parameters (13.3M while speaking; the voice encoder runs once per voice), Korean CER 5.67%, English WER 5.98%
 - [Demo on Hugging Face Spaces](https://huggingface.co/spaces/Hanish/ullim-demo): try it in the browser with your own voice (free CPU)
 - [Code on GitHub](https://github.com/hanishkeloth/ullim): example, text front end, training pipeline, scorer, per-sentence results, local servers
 - [Local servers and Realtime API](https://github.com/hanishkeloth/ullim/blob/main/realtime/API.md): OpenAI-style speech endpoint and OpenAI Realtime API compatible voice conversation

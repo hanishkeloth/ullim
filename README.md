@@ -8,6 +8,7 @@ reaches a **4.91% character error rate**, against 5.73% for the published commun
 Pocket TTS teacher, measured with the same scorer.
 
 - **Model weights:** [huggingface.co/Hanish/ullim](https://huggingface.co/Hanish/ullim) (CC BY 4.0, access terms for voice cloning)
+- **Smaller sizes:** [Ullim TTS 50M](https://huggingface.co/Hanish/ullim-50m) (49.4M, as accurate in Korean as the 100M) and [Ullim TTS 23M](https://huggingface.co/Hanish/ullim-23m) (23.0M), same licence and access terms
 - **Try it in the browser:** [Ullim TTS demo](https://huggingface.co/spaces/Hanish/ullim-demo) (your own voice, free CPU)
 - **Code in this repository:** MIT
 - **Built on:** [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts)
@@ -68,6 +69,22 @@ Similarity, UTMOS and pitch range are level between these systems; only the erro
 more than run-to-run noise. Sizes count the whole checkpoint, audio codec included (Ullim TTS 100M:
 89.5M language model + 20.0M codec), as Hugging Face shows them. Every per-sentence result is in [`eval/results/`](eval/results), so
 anyone can check the numbers.
+
+### Three sizes
+
+Same scorer and items, mean of three runs with different random seeds (100M English: one run). Speed on
+one CPU thread of an Apple M5 Max, all three measured in the same session.
+
+| Model | Size | Korean CER | English WER | Voice similarity (Korean) | UTMOS (Korean) | First audio |
+|---|---|---|---|---|---|---|
+| [Ullim TTS 100M](https://huggingface.co/Hanish/ullim) | 109.5M | 4.98% | 5.46% | 0.928 | 2.92 | 66 to 102 ms |
+| [Ullim TTS 50M](https://huggingface.co/Hanish/ullim-50m) | 49.4M | 4.95% | 5.84% | 0.924 | 3.08 | 47 to 65 ms |
+| [Ullim TTS 23M](https://huggingface.co/Hanish/ullim-23m) | 23.0M | 5.67% | 5.98% | 0.919 | 2.59 | 42 to 60 ms |
+
+The 50M and 23M models are distilled from the same teacher with a 64-dimension bottleneck, in
+stages of 100,000 steps; the 23M model also replaces the multi-step output head with a one-step
+head of 0.84M. Their audio codec is Kyutai's 7M Pocket TTS codec, unchanged. Per-sentence results:
+[`eval/results/ullim-50m/`](eval/results/ullim-50m), [`eval/results/ullim-23m/`](eval/results/ullim-23m).
 
 ## Other small open models with Korean
 
